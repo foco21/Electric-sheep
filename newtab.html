@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>electric sheep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body>
+
+  <!-- ── Background layer stack (z 1–4) ── -->
+  <div id="bg"></div>
+  <div id="vignette"></div>
+  <div id="tint"></div>
+  <canvas id="grain"></canvas>
+
+  <!-- ── App ── -->
+  <div id="app">
+
+    <header id="topbar">
+      <!-- Brand + settings trigger -->
+      <div id="brand-wrap">
+        <button id="settings-btn" aria-label="settings">
+          <span id="brand">[electric sheep]</span>
+          <span id="settings-dot">·</span>
+        </button>
+
+        <!-- Settings panel (drops down from top-left) -->
+        <div id="settings-panel" aria-hidden="true">
+
+          <div class="s-section">
+            <span class="s-label">[unsplash]</span>
+            <div class="s-row" style="gap:6px">
+              <input
+                type="text"
+                id="unsplash-coll"
+                class="s-input"
+                style="flex:1"
+                placeholder="collection id"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="unsplash-refresh" class="s-icon-btn" title="load new photo">↻</button>
+            </div>
+            <span class="s-label" style="margin-top:2px">[change photo]</span>
+            <div class="s-row" style="flex-wrap:wrap;gap:5px">
+              <button class="s-toggle s-interval" data-interval="tab">[every tab]</button>
+              <button class="s-toggle s-interval" data-interval="daily">[daily]</button>
+              <button class="s-toggle s-interval" data-interval="weekly">[weekly]</button>
+              <button class="s-toggle s-interval" data-interval="manual">[manual ↻]</button>
+            </div>
+            <span id="unsplash-status"></span>
+          </div>
+
+          <div class="s-section">
+            <span class="s-label">[time format]</span>
+            <div class="s-row">
+              <button class="s-toggle" data-fmt="12">[12h]</button>
+              <button class="s-toggle" data-fmt="24">[24h]</button>
+            </div>
+          </div>
+
+          <div class="s-section">
+            <span class="s-label">[location]</span>
+            <input
+              type="text"
+              id="location-input"
+              class="s-input"
+              placeholder="washington, dc"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="s-section">
+            <span class="s-label">[caption]</span>
+            <div class="s-row s-caption-row">
+              <input
+                type="text"
+                id="caption-input"
+                class="s-input"
+                placeholder="auto from photo"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="caption-status"></span>
+            </div>
+          </div>
+
+          <div class="s-section s-about">
+            <span class="s-label">[about]</span>
+            <span class="s-about-line">[electric sheep] · v1.0</span>
+            <span class="s-about-line">new tab extension</span>
+          </div>
+
+        </div>
+      </div>
+
+      <span id="toptime"></span>
+    </header>
+
+    <main id="main">
+      <h1 id="greeting"></h1>
+      <p  id="subhead"></p>
+
+      <div id="weather-block">
+        <span id="weather-text">[fetching weather…]</span>
+        <span id="weather-toggle">
+          <button class="unit-btn" data-unit="f">[°F]</button>
+          <button class="unit-btn" data-unit="c">[°C]</button>
+        </span>
+      </div>
+
+      <div id="shortcuts-block">
+        <div id="links-row"></div>
+        <button id="add-btn">[+ add link]</button>
+        <form id="link-form">
+          <input id="link-label" type="text" placeholder="label"    autocomplete="off" spellcheck="false" />
+          <input id="link-url"   type="text" placeholder="https://" autocomplete="off" spellcheck="false" />
+          <button type="submit">[add]</button>
+          <button type="button" id="cancel-btn">[cancel]</button>
+        </form>
+      </div>
+    </main>
+
+    <footer id="footer">
+      <div class="footer-left">
+        <span id="footer-caption">chile · chiloé ferry</span>
+        <span id="photo-credit"></span>
+      </div>
+      <span>[es]</span>
+    </footer>
+
+  </div>
+
+  <!-- ── Onboarding overlay ── -->
+  <div id="onboarding">
+    <div id="ob-card">
+      <p id="ob-brand">[electric sheep]</p>
+      <h2 id="ob-title">welcome.</h2>
+      <p id="ob-sub">set a few things up — skip anything you want.</p>
+
+      <div class="ob-field">
+        <label class="ob-label">[unsplash collection]</label>
+        <input type="text" id="ob-coll" class="ob-input" placeholder="collection id" autocomplete="off" spellcheck="false" />
+        <p class="ob-hint">unsplash.com/collections/[id here]</p>
+      </div>
+
+      <div class="ob-field">
+        <label class="ob-label">[location]</label>
+        <input type="text" id="ob-loc" class="ob-input" placeholder="washington, dc" autocomplete="off" spellcheck="false" />
+        <p class="ob-hint">used for weather and the clock subline</p>
+      </div>
+
+      <div class="ob-field">
+        <label class="ob-label">[timezone]</label>
+        <select id="ob-tz" class="ob-input ob-select"></select>
+      </div>
+
+      <div class="ob-actions">
+        <button id="ob-done">[let's go →]</button>
+        <button id="ob-skip">[skip →]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG filter: animated grain applied only to the greeting text -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <filter id="text-grain" x="-5%" y="-5%" width="110%" height="110%"
+              color-interpolation-filters="sRGB">
+        <feTurbulence id="tg-turb" type="fractalNoise"
+                      baseFrequency="0.72" numOctaves="4" seed="1" result="noise"/>
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+        <feBlend in="SourceGraphic" in2="mono" mode="overlay" result="blended"/>
+        <feComposite in="blended" in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

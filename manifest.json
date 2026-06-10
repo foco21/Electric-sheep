@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Electric Sheep",
+  "version": "1.1.0",
+  "description": "New tab page with Unsplash backgrounds, live weather, and a [bracket aesthetic].",
+  "icons": {
+    "16":  "icon16.png",
+    "48":  "icon48.png",
+    "128": "icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage",
+    "geolocation"
+  ]
+}
